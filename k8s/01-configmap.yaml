@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: food-config
+  namespace: food-ordering
+data:
+  MYSQL_HOST: mysql
+  MYSQL_DATABASE: food
+  SERVER_PORT: "8080"

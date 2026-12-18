@@ -1,0 +1,1 @@
+# NodePort in 06-frontend.yaml provides external access. No Ingress required.
