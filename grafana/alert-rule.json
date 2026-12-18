@@ -1,0 +1,92 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "Backend latency",
+      "folder": "",
+      "interval": "30s",
+      "rules": [
+        {
+          "uid": "food-live-p95",
+          "title": "High Backend Response Latency",
+          "condition": "B",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "datasourceUid": "food-prometheus",
+              "model": {
+                "datasource": {
+                  "type": "prometheus",
+                  "uid": "food-prometheus"
+                },
+                "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) and on() (sum(increase(http_server_requests_seconds_count{uri=~\"/api/.*\"}[5m])) >= 5)",
+                "instant": true,
+                "intervalMs": 15000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+              }
+            },
+            {
+              "refId": "B",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "datasourceUid": "__expr__",
+              "model": {
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "params": [
+                        1
+                      ],
+                      "type": "gt"
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "query": {
+                      "params": [
+                        "B"
+                      ]
+                    },
+                    "reducer": {
+                      "params": [],
+                      "type": "last"
+                    },
+                    "type": "query"
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "B",
+                "type": "threshold"
+              }
+            }
+          ],
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "for": "2m",
+          "annotations": {
+            "summary": "Backend p95 exceeds 1 s for 2 minutes with at least 5 API requests in 5 minutes."
+          },
+          "labels": {
+            "source": "live"
+          },
+          "isPaused": false
+        }
+      ]
+    }
+  ]
+}
